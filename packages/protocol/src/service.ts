@@ -74,7 +74,7 @@ export function buildCommandRequest(command: ServiceCommand, options: CommandReq
  * this throws TypeError only for what isn't ServiceOutputs at all.
  */
 export function buildSetOutputsRequest(outputs: ServiceOutputs, options: CommandRequestOptions = {}): MessagePortDataItem[] {
-  const { esp32, hyperhdr } = outputs ?? ({} as Partial<ServiceOutputs>)
+  const { esp32, hyperhdr, ddp } = outputs ?? ({} as Partial<ServiceOutputs>)
   if (typeof esp32?.enabled !== 'boolean') throw new TypeError('outputs.esp32.enabled must be a boolean')
   if (typeof hyperhdr?.enabled !== 'boolean') throw new TypeError('outputs.hyperhdr.enabled must be a boolean')
   if (typeof hyperhdr.host !== 'string') throw new TypeError('outputs.hyperhdr.host must be a string')
@@ -90,6 +90,7 @@ export function buildSetOutputsRequest(outputs: ServiceOutputs, options: Command
       port: hyperhdr.port,
       ...(hyperhdr.priority !== undefined ? { priority: hyperhdr.priority } : {}),
     },
+    ddp: { enabled: ddp.enabled },
   }
   return [
     { key: mp.requestKey, value: 'command' },
