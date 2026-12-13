@@ -24,6 +24,10 @@ namespace Service
         private readonly int _leftCount;
         private readonly byte[] _packet;
         private readonly Action<string, string> _log;
+        private readonly AutoResetEvent _wake = new AutoResetEvent(false);
+        private readonly Thread _worker;
+        private EdgeFrame _latestFrame;
+        private int _stopping;
         private long _framesSent;
         private int _failures;
         private volatile string _lastError;
@@ -43,9 +47,32 @@ namespace Service
             _packet[2] = DdpTypeRgb24;
             _packet[8] = (byte)((ledCount * 3) >> 8);
             _packet[9] = (byte)(ledCount * 3);
+            _worker = new Thread(WorkerLoop) { IsBackground = true, Name = "OpenBeken DDP sender" };
+            _worker.Start();
         }
 
+        // Capture thread only replaces the pending frame; network I/O runs on the sender thread.
+        // If capture is faster than the network, the newest frame wins instead of building a queue.
         public void Send(EdgeFrame frame)
+        {
+            if (Volatile.Read(ref _stopping) != 0) return;
+            Interlocked.Exchange(ref _latestFrame, frame);
+            _wake.Set();
+        }
+
+        private void WorkerLoop()
+        {
+            while (true)
+            {
+                _wake.WaitOne();
+                if (Volatile.Read(ref _stopping) != 0) return;
+                var frame = Interlocked.Exchange(ref _latestFrame, null);
+                if (frame == null) continue;
+                SendFrame(frame);
+            }
+        }
+
+        private void SendFrame(EdgeFrame frame)
         {
             try
             {
@@ -101,6 +128,13 @@ namespace Service
             w.WriteEndObject();
         }
 
-        public void Dispose() => _udp.Dispose();
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _stopping, 1) != 0) return;
+            _wake.Set();
+            _worker.Join(1000);
+            _udp.Dispose();
+            _wake.Dispose();
+        }
     }
 }
