@@ -267,22 +267,26 @@ export function Outputs(p: ScreenProps) {
             </div>
           )}
 
-          <div class="out-card-head" style={{ marginTop: 'auto' }}>
-            <div class="out-card-titles">
-              <h2>OpenBeken DDP</h2>
-              <span class="out-card-sub">{ddpOn ? 'Direct UDP · 192.168.1.160:4048 · 28 LEDs' : 'Direct output disabled · UAL remains unaffected'}</span>
-            </div>
-            <div class={`out-switch${f('ddp-switch') ? ' focused' : ''}`} role="switch" aria-checked={ddpOn} aria-label="OpenBeken DDP">
-              <Switch on={ddpOn} accent />
-            </div>
-          </div>
-          {error?.where === 'ddp' && <p class="out-error" role="alert">{error.text}</p>}
-
           <div class="out-help">
             <h3>A controller is missing?</h3>
             <p>It must be on the same Wi-Fi as the TV. A new one opens the hotspot “ambilight-setup” for a phone. New controllers appear within 30 s.</p>
           </div>
           <p class="out-note">Switched off, nothing goes to the controllers and Home never reports a missing one.</p>
+        </section>
+
+        <section class="out-card" aria-labelledby="out-ddp">
+          <div class="out-card-head">
+            <span class="out-icon"><ServerIcon /></span>
+            <div class="out-card-titles">
+              <h2 id="out-ddp">OpenBeken DDP</h2>
+              <span class="out-card-sub">{ddpOn ? 'Direct UDP · 192.168.1.160:4048 · 28 LEDs' : 'Disabled · UAL remains unaffected'}</span>
+            </div>
+            <div class={`out-switch${f('ddp-switch') ? ' focused' : ''}`} role="switch" aria-checked={ddpOn} aria-labelledby="out-ddp">
+              <Switch on={ddpOn} accent />
+            </div>
+          </div>
+          {error?.where === 'ddp' && <p class="out-error" role="alert">{error.text}</p>}
+          <p class="out-note">Direct output to your OpenBeken controller. Enable only when you want to stop using UAL.</p>
         </section>
 
         <section class="out-card" aria-labelledby="out-hdr">
