@@ -41,6 +41,7 @@ export function settingsOf(d: HyperHdrDraft, enabled: boolean): HyperHdrOutputSe
 export const outputsWith = (o: OutputsStatus, change: Partial<ServiceOutputs>): ServiceOutputs => ({
   esp32: { enabled: o.esp32.enabled },
   hyperhdr: { ...o.hyperhdr },
+  ddp: { ...o.ddp },
   ...change,
 });
 
