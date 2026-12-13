@@ -14,7 +14,7 @@ namespace Service
     sealed class DdpOutput : IDisposable
     {
         private const int HeaderSize = 10;
-        private const byte DdpVersionPush = 0x41;
+        private const byte DdpVersion1 = 0x40;
         private const byte DdpTypeRgb24 = 0x0B;
 
         private readonly UdpClient _udp = new UdpClient();
@@ -24,7 +24,6 @@ namespace Service
         private readonly int _leftCount;
         private readonly byte[] _packet;
         private readonly Action<string, string> _log;
-        private int _sequence;
         private long _framesSent;
         private int _failures;
         private volatile string _lastError;
@@ -40,9 +39,8 @@ namespace Service
             _leftCount = 7;
             _packet = new byte[HeaderSize + ledCount * 3];
             _log = log;
-            _packet[0] = DdpVersionPush;
+            _packet[0] = DdpVersion1;
             _packet[2] = DdpTypeRgb24;
-            _packet[3] = 1; // DDP destination ID
             _packet[8] = (byte)((ledCount * 3) >> 8);
             _packet[9] = (byte)(ledCount * 3);
         }
@@ -62,7 +60,8 @@ namespace Service
                 for (int i = 0; i < _leftCount; i++)
                     Sample(frame.Rgb, frame.LeftOffset, frame.V, 1.0 - Position(i, _leftCount), _packet, ref o);
 
-                _packet[1] = (byte)(Interlocked.Increment(ref _sequence) & 0x0F);
+                // OpenBeken's DDP receiver ignores sequence and destination fields; leave them zero,
+                // matching its own DDP sender's header construction.
                 _udp.Send(_packet, _packet.Length, _target);
                 Interlocked.Increment(ref _framesSent);
             }
