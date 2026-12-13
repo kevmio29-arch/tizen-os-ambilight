@@ -129,7 +129,6 @@ namespace Service
             // Queued until a log host is known (see SendLog), so these aren't lost.
             SendLog("Runtime", Invariant($"version={_version ?? "unknown"} dotnet={Environment.Version} serverGc={GCSettings.IsServerGC} gcLatency={_initialGcLatency}->{GCSettings.LatencyMode} culture={CultureInfo.CurrentCulture.Name} heap={GC.GetTotalMemory(false)}"));
             ApplyOutputs(config);
-            _ddp = new DdpOutput("192.168.1.160", 4048, 28, (e, d) => SendLog(e, d));
             LogCaptureSettings(_captureSettings);
 
             // The launcher's status panel asks here whether capture and the outputs work, and
