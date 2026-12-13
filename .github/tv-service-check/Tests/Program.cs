@@ -238,13 +238,13 @@ namespace Service
         private static string RepoPath(string relative) =>
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../..", relative));
 
-        private const string OutputsBoth = @"{ ""esp32"": { ""enabled"": true }, ""hyperhdr"": { ""enabled"": true, ""host"": "" 192.168.1.50 "", ""port"": 19400, ""priority"": 100 } }";
+        private const string OutputsBoth = @"{ ""esp32"": { ""enabled"": true }, ""hyperhdr"": { ""enabled"": true, ""host"": "" 192.168.1.50 "", ""port"": 19400, ""priority"": 100 }, ""ddp"": { ""enabled"": true } }";
 
         private static void CommandConfigTests()
         {
             string error = OutputConfig.ParseCommand(OutputsBoth, null, out var cfg);
             Check(error == null && cfg.Esp32Enabled && cfg.HyperHdr.Enabled && cfg.HyperHdr.Host == "192.168.1.50"
-                  && cfg.HyperHdr.Priority == 100 && cfg.Source == OutputSource.Saved && cfg.Warnings.Count == 0,
+                  && cfg.HyperHdr.Priority == 100 && cfg.Ddp.Enabled && cfg.Source == OutputSource.Saved && cfg.Warnings.Count == 0,
                 "set-outputs: valid outputs are taken, host trimmed, source saved");
 
             error = OutputConfig.ParseCommand(@"{ ""esp32"": { ""enabled"": false }, ""hyperhdr"": { ""enabled"": false, ""host"": """", ""port"": 19400 } }", null, out cfg);
@@ -683,7 +683,7 @@ namespace Service
                 OutputConfig.Parse(@"{ ""hyperhdr"": { ""host"": 5 } }"), bad))).RootElement;
             keys.Clear();
             foreach (var p in status.EnumerateObject()) keys.Add(p.Name);
-            Check(string.Join(",", keys) == "version,capture,captureSettings,esp32,hyperhdr,outputs,configWarnings", "status sections with captureSettings after capture");
+            Check(string.Join(",", keys) == "version,capture,captureSettings,esp32,hyperhdr,ddp,outputs,configWarnings", "status sections with captureSettings after capture");
             var warnings = status.GetProperty("configWarnings");
             Check(warnings.GetArrayLength() == 2 && warnings[0].GetString() == "hyperhdr.host must be a string" && warnings[1].GetString().Contains("capture settings"),
                 "capture settings warnings follow the output ones");
