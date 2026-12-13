@@ -88,6 +88,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
     source: preset === 'package' ? 'package' : 'saved',
     esp32: { enabled: preset !== 'hyperhdr' },
     hyperhdr: { enabled: preset !== 'package', host: preset === 'package' ? '' : HYPERHDR_HOST, port: 19400, priority: 150 },
+    ddp: { enabled: false },
   };
   /** When the HyperHDR target was last set (it connects a moment later). */
   let hyperHdrSince = t0 - 60000;
@@ -195,7 +196,8 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
       ...(oldService ? {} : { captureSettings: captureSettings() }),
       esp32: outputs.esp32.enabled ? { enabled: true, hosts, framesSent, sendErrors: 0, lastError: null } : { enabled: false },
       hyperhdr: hyperHdr(now),
-      outputs: { ...outputs, esp32: { ...outputs.esp32 }, hyperhdr: { ...outputs.hyperhdr } },
+      ddp: { enabled: false },
+      outputs: { ...outputs, esp32: { ...outputs.esp32 }, hyperhdr: { ...outputs.hyperhdr }, ddp: { ...outputs.ddp } },
       configWarnings: [],
     };
   }
