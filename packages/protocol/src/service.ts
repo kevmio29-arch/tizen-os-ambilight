@@ -79,6 +79,7 @@ export function buildSetOutputsRequest(outputs: ServiceOutputs, options: Command
   if (typeof hyperhdr?.enabled !== 'boolean') throw new TypeError('outputs.hyperhdr.enabled must be a boolean')
   if (typeof hyperhdr.host !== 'string') throw new TypeError('outputs.hyperhdr.host must be a string')
   if (typeof hyperhdr.port !== 'number') throw new TypeError('outputs.hyperhdr.port must be a number')
+  if (ddp !== undefined && typeof ddp.enabled !== 'boolean') throw new TypeError('outputs.ddp.enabled must be a boolean')
   if (hyperhdr.priority !== undefined && typeof hyperhdr.priority !== 'number') {
     throw new TypeError('outputs.hyperhdr.priority must be a number')
   }
