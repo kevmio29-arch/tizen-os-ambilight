@@ -8,6 +8,10 @@
   },
 
   // Stream to a HyperHDR server (v20+) through its FlatBuffers input.
+  "ddp": {
+    "enabled": false
+  },
+
   "hyperhdr": {
     "enabled": false,
     "host": "",            // IP address of the HyperHDR machine, e.g. "192.168.1.50"
