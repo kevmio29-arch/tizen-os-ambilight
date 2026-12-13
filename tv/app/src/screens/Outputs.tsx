@@ -34,11 +34,11 @@ const FIELDS: { id: FieldId; label: string; hint: string; numeric?: boolean }[] 
   { id: 'priority', label: 'Priority', hint: '50–250 · default 150', numeric: true },
 ];
 
-type Where = 'esp' | 'hdr' | 'blink';
+type Where = 'esp' | 'hdr' | 'blink' | 'ddp';
 
 const OK_HINT: Record<string, string> = {
   'run-setup': 'Run setup', 'esp-switch': 'On / off', 'hdr-switch': 'On / off',
-  'esp-blink': 'Blink', 'esp-search': 'Search', 'hdr-test': 'Test',
+  'esp-blink': 'Blink', 'esp-search': 'Search', 'hdr-test': 'Test', 'ddp-switch': 'On / off',
 };
 
 export function Outputs(p: ScreenProps) {
@@ -69,6 +69,7 @@ export function Outputs(p: ScreenProps) {
 
   const espOn = !!outputs?.esp32.enabled;
   const hdrOn = !!outputs?.hyperhdr.enabled;
+  const ddpOn = !!outputs?.ddp.enabled;
   const watching = Date.now() < testUntil;
 
   // ---------------------------------------------------------------- focus grid
@@ -87,6 +88,7 @@ export function Outputs(p: ScreenProps) {
     grid.push([{ id: 'hdr-host', col: 2, nav: { left: 'esp-switch' } }]);
   }
   const back = espOn ? 'esp-search' : 'esp-switch';
+  grid.push([{ id: 'ddp-switch', col: 0, nav: { up: 'esp-switch', right: 'hdr-host' } }]);
   grid.push([{ id: 'hdr-port', col: 2, nav: { left: back } }]);
   grid.push([{ id: 'hdr-priority', col: 2, nav: { left: back } }]);
   grid.push([{ id: 'hdr-test', col: 2, nav: { left: back } }]);
@@ -103,6 +105,11 @@ export function Outputs(p: ScreenProps) {
     setBusy(null);
     if (!r.ok) setError({ where, text: r.error ?? 'The service did not take the settings' });
     return r.ok;
+  };
+
+  const toggleDdp = () => {
+    if (!outputs) return;
+    apply('ddp', 'ddp-switch', outputsWith(outputs, { ddp: { enabled: !ddpOn } }));
   };
 
   const toggleEsp = () => {
@@ -168,6 +175,7 @@ export function Outputs(p: ScreenProps) {
     if (id === 'run-setup') { setSetupOpen(true); return; }
     if (id === 'esp-switch') toggleEsp();
     else if (id === 'hdr-switch') toggleHdr();
+    else if (id === 'ddp-switch') toggleDdp();
     else if (id === 'esp-blink') blink();
     else if (id === 'esp-search') search();
     else if (id === 'hdr-test') test();
@@ -264,6 +272,21 @@ export function Outputs(p: ScreenProps) {
             <p>It must be on the same Wi-Fi as the TV. A new one opens the hotspot “ambilight-setup” for a phone. New controllers appear within 30 s.</p>
           </div>
           <p class="out-note">Switched off, nothing goes to the controllers and Home never reports a missing one.</p>
+        </section>
+
+        <section class="out-card" aria-labelledby="out-ddp">
+          <div class="out-card-head">
+            <span class="out-icon"><ServerIcon /></span>
+            <div class="out-card-titles">
+              <h2 id="out-ddp">OpenBeken DDP</h2>
+              <span class="out-card-sub">{ddpOn ? 'Direct UDP · 192.168.1.160:4048 · 28 LEDs' : 'Off · no DDP packets are sent'}</span>
+            </div>
+            <div class={`out-switch${f('ddp-switch') ? ' focused' : ''}`} role="switch" aria-checked={ddpOn} aria-labelledby="out-ddp">
+              <Switch on={ddpOn} accent />
+            </div>
+          </div>
+          {error?.where === 'ddp' && <p class="out-error" role="alert">{error.text}</p>}
+          <p class="out-note">Direct output to your OpenBeken controller. Turn off UAL separately before enabling DDP to avoid competing streams.</p>
         </section>
 
         <section class="out-card" aria-labelledby="out-hdr">

@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, openbeken-ddp-output]
   pull_request:
 
 jobs:
@@ -19,6 +19,14 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - run: npm ci
+
+      - name: Regenerate protocol types for inspection
+        run: npm run protocol:gen
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-protocol-types
+          path: packages/protocol/src/generated/types.ts
 
       - name: Generated files up to date, fixtures valid, C++ header compiles
         run: npm run protocol:check

@@ -11,7 +11,7 @@ namespace Service
     // res/ambilight.json, see LoadEffective).
     enum OutputSource { Package, Saved }
 
-    // Output settings (ESP32 on/off, HyperHDR target).
+    // Output settings (ESP32, HyperHDR and direct OpenBeken DDP).
     //
     //   - res/ambilight.json, bundled into the package (Load / Parse): lenient. A missing file
     //     means the defaults below — ESP32 only, the behaviour before outputs became
@@ -31,6 +31,7 @@ namespace Service
     {
         public bool Esp32Enabled { get; private set; } = true;
         public HyperHdrSettings HyperHdr { get; private set; } = new HyperHdrSettings();
+        public DdpSettings Ddp { get; private set; } = new DdpSettings();
         public List<string> Warnings { get; } = new List<string>();
         public OutputSource Source { get; private set; } = OutputSource.Package;
 
@@ -116,6 +117,8 @@ namespace Service
 
                 if (root.TryGetProperty("hyperhdr", out var hyper))
                     cfg.HyperHdr = HyperHdrSettings.Parse(hyper, cfg.Warnings, cfg._imageSizeWarnings);
+                if (root.TryGetProperty("ddp", out var ddp))
+                    cfg.Ddp = DdpSettings.Parse(ddp, cfg.Warnings);
             }
             return cfg;
         }
@@ -144,7 +147,7 @@ namespace Service
             {
                 var root = doc.RootElement;
                 if (root.ValueKind != JsonValueKind.Object) return "must be a JSON object with \"esp32\" and \"hyperhdr\"";
-                OnlyKeys(root, "", errors, "esp32", "hyperhdr");
+                OnlyKeys(root, "", errors, "esp32", "hyperhdr", "ddp");
 
                 if (Section(root, "esp32", errors, out var esp32))
                 {
@@ -175,6 +178,12 @@ namespace Service
                     s.Enabled = enabled;
                     result.HyperHdr = s;
                 }
+                // DDP is optional when reading saved settings written by older launchers.
+                if (root.TryGetProperty("ddp", out var ddp))
+                {
+                    if (ddp.ValueKind != JsonValueKind.Object) errors.Add("ddp must be an object");
+                    else { OnlyKeys(ddp, "ddp.", errors, "enabled"); result.Ddp.Enabled = StrictBool(ddp, "enabled", "ddp", errors); }
+                }
             }
             if (errors.Count > 0) return string.Join("; ", errors);
             cfg = result;
@@ -198,6 +207,9 @@ namespace Service
             w.WriteNumber("port", HyperHdr.Port);
             w.WriteNumber("priority", HyperHdr.Priority);
             w.WriteEndObject();
+            w.WriteStartObject("ddp");
+            w.WriteBoolean("enabled", Ddp.Enabled);
+            w.WriteEndObject();
             w.WriteEndObject();
         }
 
@@ -214,6 +226,9 @@ namespace Service
             w.WriteString("host", HyperHdr.Host);
             w.WriteNumber("port", HyperHdr.Port);
             w.WriteNumber("priority", HyperHdr.Priority);
+            w.WriteEndObject();
+            w.WriteStartObject("ddp");
+            w.WriteBoolean("enabled", Ddp.Enabled);
             w.WriteEndObject();
             w.WriteEndObject();
         }
@@ -271,6 +286,18 @@ namespace Service
             if (v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int n) && n >= min && n <= max) return n;
             errors.Add(Invariant($"hyperhdr.{name} must be an integer {min}..{max}"));
             return fallback ?? 0;
+        }
+    }
+
+    sealed class DdpSettings
+    {
+        public bool Enabled { get; internal set; }
+        internal static DdpSettings Parse(JsonElement obj, List<string> warnings)
+        {
+            var s = new DdpSettings();
+            if (obj.ValueKind != JsonValueKind.Object) { warnings.Add("ddp must be an object — DDP output disabled"); return s; }
+            s.Enabled = OutputConfig.GetBool(obj, "enabled", false, "ddp", warnings);
+            return s;
         }
     }
 

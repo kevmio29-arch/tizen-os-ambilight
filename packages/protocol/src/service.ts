@@ -74,11 +74,12 @@ export function buildCommandRequest(command: ServiceCommand, options: CommandReq
  * this throws TypeError only for what isn't ServiceOutputs at all.
  */
 export function buildSetOutputsRequest(outputs: ServiceOutputs, options: CommandRequestOptions = {}): MessagePortDataItem[] {
-  const { esp32, hyperhdr } = outputs ?? ({} as Partial<ServiceOutputs>)
+  const { esp32, hyperhdr, ddp } = outputs ?? ({} as Partial<ServiceOutputs>)
   if (typeof esp32?.enabled !== 'boolean') throw new TypeError('outputs.esp32.enabled must be a boolean')
   if (typeof hyperhdr?.enabled !== 'boolean') throw new TypeError('outputs.hyperhdr.enabled must be a boolean')
   if (typeof hyperhdr.host !== 'string') throw new TypeError('outputs.hyperhdr.host must be a string')
   if (typeof hyperhdr.port !== 'number') throw new TypeError('outputs.hyperhdr.port must be a number')
+  if (ddp !== undefined && typeof ddp.enabled !== 'boolean') throw new TypeError('outputs.ddp.enabled must be a boolean')
   if (hyperhdr.priority !== undefined && typeof hyperhdr.priority !== 'number') {
     throw new TypeError('outputs.hyperhdr.priority must be a number')
   }
@@ -90,6 +91,7 @@ export function buildSetOutputsRequest(outputs: ServiceOutputs, options: Command
       port: hyperhdr.port,
       ...(hyperhdr.priority !== undefined ? { priority: hyperhdr.priority } : {}),
     },
+    ddp: { enabled: ddp?.enabled ?? false },
   }
   return [
     { key: mp.requestKey, value: 'command' },
@@ -194,6 +196,12 @@ function checkServiceStatus(s: Json): ServiceStatus {
   const o = object(s.outputs, 'status.outputs')
   expect(oneOf(o.source, OutputsSourceValues), 'status.outputs.source')
   expect(typeof object(o.esp32, 'status.outputs.esp32').enabled === 'boolean', 'status.outputs.esp32.enabled')
+  const od = object(o.ddp, 'status.outputs.ddp')
+  expect(typeof od.enabled === 'boolean', 'status.outputs.ddp.enabled')
+  const d = object(s.ddp, 'status.ddp')
+  expect(typeof d.enabled === 'boolean', 'status.ddp.enabled')
+  if (d.enabled) expect(typeof d.endpoint === 'string' && typeof d.leds === 'number' && typeof d.framesSent === 'number' && typeof d.sendErrors === 'number', 'status.ddp')
+
   const oh = object(o.hyperhdr, 'status.outputs.hyperhdr')
   expect(typeof oh.enabled === 'boolean' && typeof oh.host === 'string', 'status.outputs.hyperhdr')
   expect(typeof oh.port === 'number' && typeof oh.priority === 'number', 'status.outputs.hyperhdr port / priority')

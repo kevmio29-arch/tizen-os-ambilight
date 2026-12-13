@@ -19,6 +19,7 @@ namespace Service
         // Swapped by ApplyOutputs (main thread), read by OnFrame (capture thread).
         private volatile Esp32Output _esp32;
         private volatile HyperHdrOutput _hyperHdr;
+        private volatile DdpOutput _ddp;
         private OutputConfig _config;   // in effect; main thread only
         // Swapped by set-capture (main thread), read by the capture thread before every frame.
         private volatile CaptureSettings _captureSettings;
@@ -178,6 +179,7 @@ namespace Service
             return StatusJson.Build(w => StatusJson.WriteService(w, _version, _captureStatus,
                 esp32 != null ? (Action<Utf8JsonWriter>)esp32.WriteStatus : null,
                 hyperHdr != null ? (Action<Utf8JsonWriter>)hyperHdr.WriteStatus : null,
+                _ddp != null ? (Action<Utf8JsonWriter>)_ddp.WriteStatus : null,
                 _config, _captureSettings));
         }
 
@@ -187,6 +189,7 @@ namespace Service
         {
             _esp32?.Send(frame);        // UDP, non-blocking
             _hyperHdr?.Offer(frame);    // mailbox; sent on the HyperHDR thread
+            _ddp?.Send(frame);              // direct UDP DDP to OpenBeken
         }
 
         #endregion
@@ -209,6 +212,16 @@ namespace Service
                 var old = _esp32;
                 _esp32 = null;
                 old.Dispose();   // instant; a frame being sent right now is dropped
+            }
+
+            var oldDdp = _ddp;
+            if (!(next.Ddp.Enabled && oldDdp != null))
+            {
+                DdpOutput startedDdp = next.Ddp.Enabled
+                    ? new DdpOutput("192.168.1.160", 4048, 28, log)
+                    : null;
+                _ddp = startedDdp;
+                if (oldDdp != null) oldDdp.Dispose();
             }
 
             var oldHyperHdr = _hyperHdr;
@@ -238,7 +251,7 @@ namespace Service
 
             _config = next;
             var hyperHdr = _hyperHdr;
-            SendLog("Config", $"source={(next.Source == OutputSource.Saved ? "saved" : "package")} esp32={next.Esp32Enabled} hyperhdr={(hyperHdr != null ? hyperHdr.Endpoint : "off")}");
+            SendLog("Config", $"source={(next.Source == OutputSource.Saved ? "saved" : "package")} esp32={next.Esp32Enabled} hyperhdr={(hyperHdr != null ? hyperHdr.Endpoint : "off")} ddp={(_ddp != null ? "192.168.1.160:4048" : "off")}");
             foreach (var warning in next.Warnings) SendLog("ConfigWarning", warning);
         }
 
@@ -309,6 +322,7 @@ namespace Service
             _capture?.Dispose();
             _statusPort?.Dispose();
             _hyperHdr?.Dispose();
+            _ddp?.Dispose();
             _esp32?.Dispose();
             _discovery?.Dispose();
             base.OnTerminate();

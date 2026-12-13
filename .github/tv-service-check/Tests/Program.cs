@@ -202,12 +202,16 @@ namespace Service
         {
             var d = OutputConfig.Parse("{}");
             Check(d.Esp32Enabled && !d.HyperHdr.Enabled && d.Warnings.Count == 0, "empty config = ESP32 only, no warnings");
+            Check(!d.Ddp.Enabled, "DDP output defaults off");
 
             var shipped = OutputConfig.Load(Path.Combine(AppContext.BaseDirectory, "../../../../../../tv/service/res/ambilight.json"));
             Check(shipped.Esp32Enabled && !shipped.HyperHdr.Enabled && shipped.Warnings.Count == 0, "shipped res/ambilight.json parses cleanly (comments allowed)");
 
             var ok = OutputConfig.Parse(@"{ ""hyperhdr"": { ""enabled"": true, ""host"": "" 192.168.1.50 "", ""priority"": 100 } }");
             Check(ok.HyperHdr.Enabled && ok.HyperHdr.Host == "192.168.1.50" && ok.HyperHdr.Priority == 100 && ok.HyperHdr.Port == 19400, "valid HyperHDR section is enabled, host trimmed, defaults kept");
+
+            var ddpOn = OutputConfig.Parse(@"{ ""ddp"": { ""enabled"": true } }");
+            Check(ddpOn.Ddp.Enabled, "valid DDP section enables direct output");
 
             var noHost = OutputConfig.Parse(@"{ ""hyperhdr"": { ""enabled"": true } }");
             Check(!noHost.HyperHdr.Enabled && noHost.Warnings.Count > 0, "enabled without host → disabled with a warning");
@@ -234,13 +238,13 @@ namespace Service
         private static string RepoPath(string relative) =>
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../..", relative));
 
-        private const string OutputsBoth = @"{ ""esp32"": { ""enabled"": true }, ""hyperhdr"": { ""enabled"": true, ""host"": "" 192.168.1.50 "", ""port"": 19400, ""priority"": 100 } }";
+        private const string OutputsBoth = @"{ ""esp32"": { ""enabled"": true }, ""hyperhdr"": { ""enabled"": true, ""host"": "" 192.168.1.50 "", ""port"": 19400, ""priority"": 100 }, ""ddp"": { ""enabled"": true } }";
 
         private static void CommandConfigTests()
         {
             string error = OutputConfig.ParseCommand(OutputsBoth, null, out var cfg);
             Check(error == null && cfg.Esp32Enabled && cfg.HyperHdr.Enabled && cfg.HyperHdr.Host == "192.168.1.50"
-                  && cfg.HyperHdr.Priority == 100 && cfg.Source == OutputSource.Saved && cfg.Warnings.Count == 0,
+                  && cfg.HyperHdr.Priority == 100 && cfg.Ddp.Enabled && cfg.Source == OutputSource.Saved && cfg.Warnings.Count == 0,
                 "set-outputs: valid outputs are taken, host trimmed, source saved");
 
             error = OutputConfig.ParseCommand(@"{ ""esp32"": { ""enabled"": false }, ""hyperhdr"": { ""enabled"": false, ""host"": """", ""port"": 19400 } }", null, out cfg);
@@ -480,7 +484,7 @@ namespace Service
                 "outputs after set-outputs: source saved, the command's keys only");
             var keys = new List<string>();
             foreach (var p in j.EnumerateObject()) keys.Add(p.Name);
-            Check(string.Join(",", keys) == "version,capture,esp32,hyperhdr,outputs,configWarnings", "status sections in order, esp32 / hyperhdr unchanged");
+            Check(string.Join(",", keys) == "version,capture,esp32,hyperhdr,ddp,outputs,configWarnings", "status sections in order, esp32 / hyperhdr unchanged");
         }
 
         // ---------------------------------------------------------------- Launcher commands
@@ -679,7 +683,7 @@ namespace Service
                 OutputConfig.Parse(@"{ ""hyperhdr"": { ""host"": 5 } }"), bad))).RootElement;
             keys.Clear();
             foreach (var p in status.EnumerateObject()) keys.Add(p.Name);
-            Check(string.Join(",", keys) == "version,capture,captureSettings,esp32,hyperhdr,outputs,configWarnings", "status sections with captureSettings after capture");
+            Check(string.Join(",", keys) == "version,capture,captureSettings,esp32,hyperhdr,ddp,outputs,configWarnings", "status sections with captureSettings after capture");
             var warnings = status.GetProperty("configWarnings");
             Check(warnings.GetArrayLength() == 2 && warnings[0].GetString() == "hyperhdr.host must be a string" && warnings[1].GetString().Contains("capture settings"),
                 "capture settings warnings follow the output ones");

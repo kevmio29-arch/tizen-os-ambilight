@@ -27,7 +27,13 @@
       "host": "",
       "port": 19400,
       "priority": 150
+    },
+    "ddp": {
+      "enabled": false
     }
   },
-  "configWarnings": []
+  "configWarnings": [],
+  "ddp": {
+    "enabled": false
+  }
 }
