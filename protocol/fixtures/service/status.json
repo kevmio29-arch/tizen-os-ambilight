@@ -33,7 +33,9 @@
   },
   "esp32": {
     "enabled": true,
-    "hosts": ["192.168.1.245"],
+    "hosts": [
+      "192.168.1.245"
+    ],
     "framesSent": 4217,
     "sendErrors": 0,
     "lastError": null
@@ -51,7 +53,13 @@
       "host": "",
       "port": 19400,
       "priority": 150
+    },
+    "ddp": {
+      "enabled": false
     }
   },
-  "configWarnings": []
+  "configWarnings": [],
+  "ddp": {
+    "enabled": false
+  }
 }
