@@ -7,11 +7,12 @@
     "enabled": true
   },
 
-  // Stream to a HyperHDR server (v20+) through its FlatBuffers input.
+  // Direct DDP output to the OpenBeken controller. Disabled until selected in the TV app.
   "ddp": {
     "enabled": false
   },
 
+  // Stream to a HyperHDR server (v20+) through its FlatBuffers input.
   "hyperhdr": {
     "enabled": false,
     "host": "",            // IP address of the HyperHDR machine, e.g. "192.168.1.50"
