@@ -279,14 +279,14 @@ export function Outputs(p: ScreenProps) {
             <span class="out-icon"><ServerIcon /></span>
             <div class="out-card-titles">
               <h2 id="out-ddp">OpenBeken DDP</h2>
-              <span class="out-card-sub">{ddpOn ? 'Direct UDP · 192.168.1.160:4048 · 28 LEDs' : 'Disabled · UAL remains unaffected'}</span>
+              <span class="out-card-sub">{ddpOn ? 'Direct UDP · 192.168.1.160:4048 · 28 LEDs' : 'Off · no DDP packets are sent'}</span>
             </div>
             <div class={`out-switch${f('ddp-switch') ? ' focused' : ''}`} role="switch" aria-checked={ddpOn} aria-labelledby="out-ddp">
               <Switch on={ddpOn} accent />
             </div>
           </div>
           {error?.where === 'ddp' && <p class="out-error" role="alert">{error.text}</p>}
-          <p class="out-note">Direct output to your OpenBeken controller. Enable only when you want to stop using UAL.</p>
+          <p class="out-note">Direct output to your OpenBeken controller. Turn off UAL separately before enabling DDP to avoid competing streams.</p>
         </section>
 
         <section class="out-card" aria-labelledby="out-hdr">
