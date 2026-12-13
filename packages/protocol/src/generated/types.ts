@@ -844,8 +844,6 @@ export interface ServiceStatus {
   esp32: Esp32OutputStatus
   /** TCP output to HyperHDR. */
   hyperhdr: HyperHdrOutputStatus
-  /** Direct DDP output to OpenBeken. */
-  ddp: DdpOutputStatus
   /** Direct UDP output to OpenBeken. */
   ddp: DdpOutputStatus
   /**
@@ -1133,6 +1131,16 @@ export interface Esp32OutputEnabled {
 
 /** UDP output to the discovered controllers. */
 export type Esp32OutputStatus = OutputDisabled | Esp32OutputEnabled
+
+export interface DdpOutputEnabled {
+  enabled: true
+  endpoint: string
+  leds: number
+  framesSent: number
+  sendErrors: number
+  lastError: string | null
+}
+export type DdpOutputStatus = OutputDisabled | DdpOutputEnabled
 
 export interface HyperHdrOutputEnabled {
   enabled: true
