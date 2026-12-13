@@ -178,11 +178,12 @@ namespace Service
                     s.Enabled = enabled;
                     result.HyperHdr = s;
                 }
-            }
-            if (root.TryGetProperty("ddp", out var ddp))
-            {
-                if (ddp.ValueKind != JsonValueKind.Object) errors.Add("ddp must be an object");
-                else { OnlyKeys(ddp, "ddp.", errors, "enabled"); result.Ddp.Enabled = StrictBool(ddp, "enabled", "ddp", errors); }
+                // DDP is optional when reading saved settings written by older launchers.
+                if (root.TryGetProperty("ddp", out var ddp))
+                {
+                    if (ddp.ValueKind != JsonValueKind.Object) errors.Add("ddp must be an object");
+                    else { OnlyKeys(ddp, "ddp.", errors, "enabled"); result.Ddp.Enabled = StrictBool(ddp, "enabled", "ddp", errors); }
+                }
             }
             if (errors.Count > 0) return string.Join("; ", errors);
             cfg = result;
