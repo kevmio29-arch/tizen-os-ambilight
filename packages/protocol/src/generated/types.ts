@@ -764,7 +764,10 @@ export interface Esp32OutputSettings {
 }
 
 /** Direct UDP output to the OpenBeken DDP receiver. */
-export interface DdpOutputSettings { enabled: boolean }
+export interface DdpOutputSettings {
+  /** Send directly to OpenBeken on UDP port 4048. */
+  enabled: boolean
+}
 
 /** TCP output to a HyperHDR server's FlatBuffers input. */
 export interface HyperHdrOutputSettings {
@@ -1136,7 +1139,13 @@ export interface DdpOutputEnabled {
   enabled: true
   endpoint: string
   leds: number
+  /**
+   * @minimum 0
+   */
   framesSent: number
+  /**
+   * @minimum 0
+   */
   sendErrors: number
   lastError: string | null
 }
