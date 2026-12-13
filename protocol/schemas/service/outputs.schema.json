@@ -9,7 +9,7 @@
   "properties": {
     "esp32": { "$ref": "#/$defs/Esp32OutputSettings" },
     "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputSettings" },
-    "ddp": { "$ref": "#/$defs/DdpOutputSettings" }
+    "ddp": { "$ref": "#/$defs/DdpOutputSettings", "description": "Direct UDP output to OpenBeken." }
   },
   "$defs": {
     "Esp32OutputSettings": {
