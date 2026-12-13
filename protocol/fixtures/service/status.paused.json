@@ -27,7 +27,10 @@
   },
   "esp32": {
     "enabled": true,
-    "hosts": ["192.168.1.245", "192.168.1.31"],
+    "hosts": [
+      "192.168.1.245",
+      "192.168.1.31"
+    ],
     "framesSent": 1200,
     "sendErrors": 2,
     "lastError": "Network is unreachable"
@@ -45,7 +48,16 @@
       "host": "192.168.1.20",
       "port": 19400,
       "priority": 150
+    },
+    "ddp": {
+      "enabled": false
     }
   },
-  "configWarnings": ["hyperhdr.port must be an integer 1..65535", "HyperHDR output disabled because of the errors above"]
+  "configWarnings": [
+    "hyperhdr.port must be an integer 1..65535",
+    "HyperHDR output disabled because of the errors above"
+  ],
+  "ddp": {
+    "enabled": false
+  }
 }
