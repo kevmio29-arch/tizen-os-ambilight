@@ -5,13 +5,14 @@
   "description": "TV service status: the JSON carried as a string in the `status` value of the reply to {request: \"status\"} (see status-reply.schema.json).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "capture", "esp32", "hyperhdr", "outputs", "configWarnings"],
+  "required": ["version", "capture", "esp32", "hyperhdr", "ddp", "outputs", "configWarnings"],
   "properties": {
     "version": { "type": ["string", "null"], "description": "TV package version (the project version, e.g. `1.1.0`); null if the service could not read it (app_get_version)." },
     "capture": { "$ref": "#/$defs/CaptureStatus" },
     "captureSettings": { "$ref": "#/$defs/CaptureSettingsStatus" },
     "esp32": { "$ref": "#/$defs/Esp32OutputStatus" },
     "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputStatus" },
+    "ddp": { "$ref": "#/$defs/DdpOutputStatus" },
     "outputs": { "$ref": "#/$defs/OutputsStatus" },
     "configWarnings": {
       "type": "array",
@@ -30,11 +31,12 @@
       "description": "The output settings in effect (what `set-outputs` sets), for showing and editing them. An invalid HyperHDR section in res/ambilight.json shows here as `enabled: false`.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["source", "esp32", "hyperhdr"],
+      "required": ["source", "esp32", "hyperhdr", "ddp"],
       "properties": {
         "source": { "$ref": "#/$defs/OutputsSource" },
         "esp32": { "$ref": "outputs.schema.json#/$defs/Esp32OutputSettings" },
-        "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputSettingsInEffect" }
+        "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputSettingsInEffect" },
+        "ddp": { "$ref": "outputs.schema.json#/$defs/DdpOutputSettings" }
       }
     },
     "HyperHdrOutputSettingsInEffect": {
@@ -159,6 +161,16 @@
       "description": "UDP output to the discovered controllers.",
       "oneOf": [{ "$ref": "#/$defs/OutputDisabled" }, { "$ref": "#/$defs/Esp32OutputEnabled" }]
     },
+    "DdpOutputEnabled": {
+      "title": "DdpOutputEnabled", "type": "object", "additionalProperties": false,
+      "required": ["enabled", "endpoint", "leds", "framesSent", "sendErrors", "lastError"],
+      "properties": {
+        "enabled": { "const": true }, "endpoint": { "type": "string" },
+        "leds": { "type": "integer" }, "framesSent": { "type": "integer", "minimum": 0 },
+        "sendErrors": { "type": "integer", "minimum": 0 }, "lastError": { "type": ["string", "null"] }
+      }
+    },
+    "DdpOutputStatus": { "title": "DdpOutputStatus", "oneOf": [ { "$ref": "#/$defs/OutputDisabled" }, { "$ref": "#/$defs/DdpOutputEnabled" } ] },
     "HyperHdrOutputEnabled": {
       "title": "HyperHdrOutputEnabled",
       "type": "object",
