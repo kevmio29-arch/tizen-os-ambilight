@@ -12,7 +12,7 @@
     "captureSettings": { "$ref": "#/$defs/CaptureSettingsStatus" },
     "esp32": { "$ref": "#/$defs/Esp32OutputStatus" },
     "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputStatus" },
-    "ddp": { "$ref": "#/$defs/DdpOutputStatus" },
+    "ddp": { "$ref": "#/$defs/DdpOutputStatus", "description": "Direct UDP output to OpenBeken." },
     "outputs": { "$ref": "#/$defs/OutputsStatus" },
     "configWarnings": {
       "type": "array",
@@ -36,7 +36,7 @@
         "source": { "$ref": "#/$defs/OutputsSource" },
         "esp32": { "$ref": "outputs.schema.json#/$defs/Esp32OutputSettings" },
         "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputSettingsInEffect" },
-        "ddp": { "$ref": "outputs.schema.json#/$defs/DdpOutputSettings" }
+        "ddp": { "$ref": "outputs.schema.json#/$defs/DdpOutputSettings", "description": "Direct DDP output settings." }
       }
     },
     "HyperHdrOutputSettingsInEffect": {
