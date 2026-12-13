@@ -750,6 +750,8 @@ export interface ServiceOutputs {
   esp32: Esp32OutputSettings
   /** TCP output to a HyperHDR server's FlatBuffers input. */
   hyperhdr: HyperHdrOutputSettings
+  /** Direct UDP output to OpenBeken. */
+  ddp: DdpOutputSettings
 }
 
 /**
@@ -760,6 +762,9 @@ export interface Esp32OutputSettings {
   /** Stream to the discovered controllers. */
   enabled: boolean
 }
+
+/** Direct UDP output to the OpenBeken DDP receiver. */
+export interface DdpOutputSettings { enabled: boolean }
 
 /** TCP output to a HyperHDR server's FlatBuffers input. */
 export interface HyperHdrOutputSettings {
@@ -839,6 +844,8 @@ export interface ServiceStatus {
   esp32: Esp32OutputStatus
   /** TCP output to HyperHDR. */
   hyperhdr: HyperHdrOutputStatus
+  /** Direct UDP output to OpenBeken. */
+  ddp: DdpOutputStatus
   /**
    * The output settings in effect (what `set-outputs` sets), for showing and editing them. An
    * invalid HyperHDR section in res/ambilight.json shows here as `enabled: false`.
@@ -878,6 +885,8 @@ export interface OutputsStatus {
   esp32: Esp32OutputSettings
   /** HyperHdrOutputSettings with every value filled in. */
   hyperhdr: HyperHdrOutputSettingsInEffect
+  /** Direct DDP output settings. */
+  ddp: DdpOutputSettings
 }
 
 /** HyperHdrOutputSettings with every value filled in. */
