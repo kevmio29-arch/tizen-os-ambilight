@@ -5,7 +5,7 @@
   "description": "Which outputs the service streams to: the JSON carried as a string in the `outputs` value of the `set-outputs` command (see command-request.schema.json). The service rejects the whole command (ok: false) if anything is invalid; otherwise it applies the settings right away and saves them, so they replace res/ambilight.json from the next start on. The HyperHDR image size isn't part of it and stays as it was.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["esp32", "hyperhdr", "ddp"],
+  "required": ["esp32", "hyperhdr"],
   "properties": {
     "esp32": { "$ref": "#/$defs/Esp32OutputSettings" },
     "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputSettings" },
