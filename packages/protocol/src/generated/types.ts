@@ -844,6 +844,8 @@ export interface ServiceStatus {
   esp32: Esp32OutputStatus
   /** TCP output to HyperHDR. */
   hyperhdr: HyperHdrOutputStatus
+  /** Direct DDP output to OpenBeken. */
+  ddp: DdpOutputStatus
   /** Direct UDP output to OpenBeken. */
   ddp: DdpOutputStatus
   /**
