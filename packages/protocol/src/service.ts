@@ -90,7 +90,7 @@ export function buildSetOutputsRequest(outputs: ServiceOutputs, options: Command
       port: hyperhdr.port,
       ...(hyperhdr.priority !== undefined ? { priority: hyperhdr.priority } : {}),
     },
-    ddp: { enabled: ddp.enabled },
+    ddp: { enabled: ddp?.enabled ?? false },
   }
   return [
     { key: mp.requestKey, value: 'command' },
