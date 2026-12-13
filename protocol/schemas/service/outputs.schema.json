@@ -5,10 +5,11 @@
   "description": "Which outputs the service streams to: the JSON carried as a string in the `outputs` value of the `set-outputs` command (see command-request.schema.json). The service rejects the whole command (ok: false) if anything is invalid; otherwise it applies the settings right away and saves them, so they replace res/ambilight.json from the next start on. The HyperHDR image size isn't part of it and stays as it was.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["esp32", "hyperhdr"],
+  "required": ["esp32", "hyperhdr", "ddp"],
   "properties": {
     "esp32": { "$ref": "#/$defs/Esp32OutputSettings" },
-    "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputSettings" }
+    "hyperhdr": { "$ref": "#/$defs/HyperHdrOutputSettings" },
+    "ddp": { "$ref": "#/$defs/DdpOutputSettings" }
   },
   "$defs": {
     "Esp32OutputSettings": {
@@ -20,6 +21,12 @@
       "properties": {
         "enabled": { "type": "boolean", "description": "Stream to the discovered controllers." }
       }
+    },
+    "DdpOutputSettings": {
+      "title": "DdpOutputSettings",
+      "description": "Direct UDP DDP output to the OpenBeken controller. The endpoint and 28-LED layout are currently fixed in this build.",
+      "type": "object", "additionalProperties": false, "required": ["enabled"],
+      "properties": { "enabled": { "type": "boolean", "description": "Send directly to OpenBeken on UDP port 4048." } }
     },
     "HyperHdrOutputSettings": {
       "title": "HyperHdrOutputSettings",
