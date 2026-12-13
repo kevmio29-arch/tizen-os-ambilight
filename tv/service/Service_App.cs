@@ -19,6 +19,7 @@ namespace Service
         // Swapped by ApplyOutputs (main thread), read by OnFrame (capture thread).
         private volatile Esp32Output _esp32;
         private volatile HyperHdrOutput _hyperHdr;
+        private volatile DdpOutput _ddp;
         private OutputConfig _config;   // in effect; main thread only
         // Swapped by set-capture (main thread), read by the capture thread before every frame.
         private volatile CaptureSettings _captureSettings;
@@ -128,6 +129,7 @@ namespace Service
             // Queued until a log host is known (see SendLog), so these aren't lost.
             SendLog("Runtime", Invariant($"version={_version ?? "unknown"} dotnet={Environment.Version} serverGc={GCSettings.IsServerGC} gcLatency={_initialGcLatency}->{GCSettings.LatencyMode} culture={CultureInfo.CurrentCulture.Name} heap={GC.GetTotalMemory(false)}"));
             ApplyOutputs(config);
+            _ddp = new DdpOutput("192.168.1.160", 4048, 28, (e, d) => SendLog(e, d));
             LogCaptureSettings(_captureSettings);
 
             // The launcher's status panel asks here whether capture and the outputs work, and
@@ -187,6 +189,7 @@ namespace Service
         {
             _esp32?.Send(frame);        // UDP, non-blocking
             _hyperHdr?.Offer(frame);    // mailbox; sent on the HyperHDR thread
+            _ddp?.Send(frame);              // direct UDP DDP to OpenBeken
         }
 
         #endregion
@@ -309,6 +312,7 @@ namespace Service
             _capture?.Dispose();
             _statusPort?.Dispose();
             _hyperHdr?.Dispose();
+            _ddp?.Dispose();
             _esp32?.Dispose();
             _discovery?.Dispose();
             base.OnTerminate();
