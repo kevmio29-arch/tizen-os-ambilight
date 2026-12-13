@@ -202,12 +202,16 @@ namespace Service
         {
             var d = OutputConfig.Parse("{}");
             Check(d.Esp32Enabled && !d.HyperHdr.Enabled && d.Warnings.Count == 0, "empty config = ESP32 only, no warnings");
+            Check(!d.Ddp.Enabled, "DDP output defaults off");
 
             var shipped = OutputConfig.Load(Path.Combine(AppContext.BaseDirectory, "../../../../../../tv/service/res/ambilight.json"));
             Check(shipped.Esp32Enabled && !shipped.HyperHdr.Enabled && shipped.Warnings.Count == 0, "shipped res/ambilight.json parses cleanly (comments allowed)");
 
             var ok = OutputConfig.Parse(@"{ ""hyperhdr"": { ""enabled"": true, ""host"": "" 192.168.1.50 "", ""priority"": 100 } }");
             Check(ok.HyperHdr.Enabled && ok.HyperHdr.Host == "192.168.1.50" && ok.HyperHdr.Priority == 100 && ok.HyperHdr.Port == 19400, "valid HyperHDR section is enabled, host trimmed, defaults kept");
+
+            var ddpOn = OutputConfig.Parse(@"{ ""ddp"": { ""enabled"": true } }");
+            Check(ddpOn.Ddp.Enabled, "valid DDP section enables direct output");
 
             var noHost = OutputConfig.Parse(@"{ ""hyperhdr"": { ""enabled"": true } }");
             Check(!noHost.HyperHdr.Enabled && noHost.Warnings.Count > 0, "enabled without host → disabled with a warning");
