@@ -484,7 +484,7 @@ namespace Service
                 "outputs after set-outputs: source saved, the command's keys only");
             var keys = new List<string>();
             foreach (var p in j.EnumerateObject()) keys.Add(p.Name);
-            Check(string.Join(",", keys) == "version,capture,esp32,hyperhdr,outputs,configWarnings", "status sections in order, esp32 / hyperhdr unchanged");
+            Check(string.Join(",", keys) == "version,capture,esp32,hyperhdr,ddp,outputs,configWarnings", "status sections in order, esp32 / hyperhdr unchanged");
         }
 
         // ---------------------------------------------------------------- Launcher commands
