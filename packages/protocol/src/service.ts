@@ -195,6 +195,12 @@ function checkServiceStatus(s: Json): ServiceStatus {
   const o = object(s.outputs, 'status.outputs')
   expect(oneOf(o.source, OutputsSourceValues), 'status.outputs.source')
   expect(typeof object(o.esp32, 'status.outputs.esp32').enabled === 'boolean', 'status.outputs.esp32.enabled')
+  const od = object(o.ddp, 'status.outputs.ddp')
+  expect(typeof od.enabled === 'boolean', 'status.outputs.ddp.enabled')
+  const d = object(s.ddp, 'status.ddp')
+  expect(typeof d.enabled === 'boolean', 'status.ddp.enabled')
+  if (d.enabled) expect(typeof d.endpoint === 'string' && typeof d.leds === 'number' && typeof d.framesSent === 'number' && typeof d.sendErrors === 'number', 'status.ddp')
+
   const oh = object(o.hyperhdr, 'status.outputs.hyperhdr')
   expect(typeof oh.enabled === 'boolean' && typeof oh.host === 'string', 'status.outputs.hyperhdr')
   expect(typeof oh.port === 'number' && typeof oh.priority === 'number', 'status.outputs.hyperhdr port / priority')
