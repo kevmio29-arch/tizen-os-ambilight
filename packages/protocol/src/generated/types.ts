@@ -751,7 +751,7 @@ export interface ServiceOutputs {
   /** TCP output to a HyperHDR server's FlatBuffers input. */
   hyperhdr: HyperHdrOutputSettings
   /** Direct UDP output to OpenBeken. */
-  ddp: DdpOutputSettings
+  ddp?: DdpOutputSettings
 }
 
 /**
